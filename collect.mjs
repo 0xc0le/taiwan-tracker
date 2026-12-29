@@ -51,3 +51,4 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await save('activity', async () => ({ rows: parseActivity(await (await fetchOk('https://taiwanstraitwatch.org/data/daily.csv')).text()) }));
   await save('markets', async () => ({ markets: pickMarkets(await (await fetchOk('https://gamma-api.polymarket.com/public-search?q=taiwan&events_status=active&limit_per_type=50')).json()) }));
 }
+if (process.env.PEEK) { const z = await (await fetchOk('https://taiwanstraitwatch.org/data/zones.json')).json(); await fs.writeFile(`${DIR}/zones.json`, JSON.stringify({ doc: z._doc, v: z.v, n: z.days.length, days: z.days.slice(-15) })); }

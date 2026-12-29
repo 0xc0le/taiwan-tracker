@@ -22,6 +22,8 @@ jobs:
           node-version: 22
       - run: node --test
       - id: collect
+        env:
+          PEEK: 1
         run: node collect.mjs
         continue-on-error: true
       - name: Save
