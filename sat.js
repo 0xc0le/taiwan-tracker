@@ -6,11 +6,12 @@ window.satellite = (box, limit, lag) => {
   box.className = 'sat'; box.setAttribute('aria-hidden', 'true');
   const newest = () => new Date(Date.now() - (lag[mode === 'night' ? 'night' : 'day']) * 3600e3).toISOString().slice(0, 10);
   const url = (kind, b, w) => `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${LAYER[kind]}&STYLES=&SRS=EPSG:4326&BBOX=${b.join(',')}&WIDTH=${w}&HEIGHT=${Math.round(w * (b[3] - b[1]) / (b[2] - b[0]))}&FORMAT=image/${kind === 'heat' ? 'png&TRANSPARENT=TRUE' : 'jpeg'}&TIME=${date}`;
+  const kindOf = (u) => u.includes('Thermal') ? 'heat' : 'photo';
   function place({ x0, x1, y0, y1, W, h }, settled) {
     const want = new Map(), kinds = [...(mode ? [mode] : []), ...(heat ? ['heat'] : [])], close = x1 - x0 < 9;
     for (const [z, kind] of kinds.entries()) {
-      // Heat marks are drawn at a fixed size in the picture, so that picture is asked for near the size it is shown at.
-      if (kind !== 'heat' || !close) want.set(url(kind, limit, kind === 'heat' ? (W < 520 ? 500 : 900) : 1600), [limit, z * 2]);
+      // NASA leaves heat marks out of pictures coarser than about 80 pixels per degree. The style sheet thickens them so they stay visible when shrunk.
+      if (kind !== 'heat' || !close) want.set(url(kind, limit, kind === 'heat' ? Math.round(80 * (limit[2] - limit[0])) : 1600), [limit, z * 2]);
       if (close) for (let x = Math.floor(x0 / CELL) * CELL; x < x1; x += CELL) for (let y = Math.floor(y0 / CELL) * CELL; y < y1; y += CELL) want.set(url(kind, [x, y, x + CELL, y + CELL], kind === 'heat' ? 300 : 900), [[x, y, x + CELL, y + CELL], z * 2 + 1]);
     }
     for (const [u, el] of live) if (!want.has(u) && (settled || el.dataset.date !== date || !want.size)) { el.remove(); live.delete(u); }
@@ -18,7 +19,7 @@ window.satellite = (box, limit, lag) => {
       let el = live.get(u);
       if (!el) {
         if (!settled && live.size) continue;                      // while dragging, only move what is already there
-        el = new Image(); el.alt = ''; el.draggable = false; el.dataset.date = date; el.style.zIndex = z; el.style.opacity = 0;
+        el = new Image(); el.alt = ''; el.draggable = false; el.dataset.date = date; if (kindOf(u) === 'heat') el.className = 'heat'; el.style.zIndex = z; el.style.opacity = 0;
         el.onload = () => { el.style.opacity = 1; }; el.onerror = () => { failed = true; el.remove(); clearTimeout(wait); wait = setTimeout(() => api.onfail?.(), 300); };
         el.src = u; live.set(u, el); box.append(el);
       }
