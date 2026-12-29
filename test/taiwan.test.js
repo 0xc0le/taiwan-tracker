@@ -20,3 +20,9 @@ test('hand-kept files are complete', () => {
   for (const x of e) assert.ok(D.test(x.date) && Date.parse(x.date) <= Date.now() + 864e5 && x.label.length <= 60 && x.detail.length <= 260 && /^https:/.test(x.url) && ['official', 'reported'].includes(x.basis) && ['military', 'maritime', 'diplomacy', 'flights', 'taiwan'].includes(x.kind) && (!x.time || !Number.isNaN(Date.parse(x.time))), x.label);
   assert.deepEqual(e.map((x) => x.date), e.map((x) => x.date).sort());
 });
+test('flight areas: keeps recent shapes, drops bad points', async () => {
+  const { parseZones } = await import('../collect.mjs'), sq = [[118, 22], [119, 22], [119, 23]], now = Date.parse('2026-12-29');
+  const r = parseZones({ _doc: 'days: [report_day_offset_from_2026-10-31, ...', days: [[-200, 'a', []], [59, 'c', [['0830-1635', 'FU', 4, 2, 'm', [sq, sq], ''], ['0920-1110', 'F', 2, 0, 'p', sq, ''], ['0845-1610', 'U', 1, 0, null, null, ''], ['x', '<b>', 1, 0, 'p', [[1, 2], [3, 4], [5, 6]], '']]]] }, now);
+  assert.equal(r.length, 1); assert.equal(r[0][0], '2026-12-29'); assert.deepEqual(r[0][1].map((b) => b[4].length), [2, 1, 0, 0]); assert.deepEqual(r[0][1][3].slice(0, 2), ['', '']);
+  assert.throws(() => parseZones({ days: [] }, now));
+});

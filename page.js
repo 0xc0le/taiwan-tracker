@@ -1,4 +1,5 @@
 import { DATA, H, time, day, status, latest } from './status.js';
+import { setupMap } from './map.js';
 const $ = (id) => document.getElementById(id), esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const link = (u, t) => /^https:/.test(u || '') ? `<a href="${esc(u)}">${t}</a>` : '';
 const PATH = { ok: 'M7 12.5l3.4 3.4L17 9', down: 'M12 7v10M7.5 12.5L12 17l4.5-4.5', stop: 'M8 8l8 8M16 8l-8 8', q: 'M7 12h10' };
@@ -11,7 +12,7 @@ async function get(f) {
   for (const base of DATA) try { const r = await fetch(base + f, { cache: 'no-cache', signal: AbortSignal.timeout(10e3) }); if (r.ok) return await r.json(); } catch { /* next address */ }
   return null;
 }
-let S, A, E, M;
+let S, A, E, M, Z, map;
 const mean = (rows, i) => { const v = rows.map((r) => r[i]).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
 
 function head() {
@@ -59,8 +60,9 @@ function rest() {
   $('oddsnote').textContent = `${Date.now() - Date.parse(M.checked) > 14 * H ? 'Out of date. ' : ''}Prices from Polymarket as of ${time(M.checked)} ET. They are bets, not a forecast or official information, and don’t affect the status above. Odds tied to a deadline usually shrink as it nears.`;
 }
 async function load() {
-  const got = await Promise.all(['situation.json', 'data/activity.json', 'events.json', 'data/markets.json'].map(get));
-  [S, A, E, M] = [got[0] || S, got[1] || A, got[2] || E, got[3] || M]; head(); activity(); rest();
+  const got = await Promise.all(['situation.json', 'data/activity.json', 'events.json', 'data/markets.json', 'data/zones.json'].map(get));
+  [S, A, E, M, Z] = [got[0] || S, got[1] || A, got[2] || E, got[3] || M, got[4] || Z]; head(); activity(); rest();
+  if (Z?.days && A?.rows) { map ||= setupMap(await get('map.json')); map?.show(Z.days, A.rows); }
 }
 $('range').onchange = chart; let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; if (A) chart(); } });
 load(); setInterval(load, 10 * 60e3);

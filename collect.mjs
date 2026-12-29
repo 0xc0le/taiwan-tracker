@@ -24,6 +24,17 @@ export function parseActivity(csv, now = Date.now()) {
   return rows.slice(-400);
 }
 
+// Areas where flights were seen, traced by Taiwan Strait Watch from the ministry's maps: [date, [[hours, aircraft kinds, flights, crossed, shapes, isLine]]]
+export function parseZones(z, now = Date.now()) {
+  const base = Date.parse(/from_(20\d\d-\d\d-\d\d)/.exec(z?._doc || '')?.[1]);
+  if (!Array.isArray(z?.days) || !base) throw new Error('The flight area file has changed format');
+  const point = (p) => Array.isArray(p) && p.length === 2 && p[0] > 105 && p[0] < 135 && p[1] > 10 && p[1] < 40, ring = (r, n) => Array.isArray(r) && r.length >= n && r.every(point);
+  return z.days.map(([off, , batches]) => [new Date(base + off * 864e5).toISOString().slice(0, 10), (Array.isArray(batches) ? batches : []).map(([t, kinds, n, crossed, type, c]) => {
+    const line = type === 'l', shapes = type === 'm' ? c : c ? [c] : [];
+    return [/^\d{4}-\d{4}$/.test(t) ? t : '', /^[FBSUHL]+$/.test(kinds) ? kinds : '', Number.isInteger(n) ? n : null, Number.isInteger(crossed) ? crossed : null, shapes.filter((r) => ring(r, line ? 2 : 3)), line];
+  })]).filter(([d]) => Date.parse(d) > now - 35 * 864e5 && Date.parse(d) < now + 864e5);
+}
+
 const list = (v) => { try { const a = typeof v === 'string' ? JSON.parse(v) : v; return Array.isArray(a) ? a : []; } catch { return []; } };
 const num = (v) => v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v);
 const TOPIC = /\b(invades?|invasion|blockades?|quarantine|military|clash|attacks?|strikes?|war|exercises?|drills?)\b/i;
@@ -49,6 +60,6 @@ async function save(name, make) {
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await save('activity', async () => ({ rows: parseActivity(await (await fetchOk('https://taiwanstraitwatch.org/data/daily.csv')).text()) }));
+  await save('zones', async () => ({ days: parseZones(await (await fetchOk('https://taiwanstraitwatch.org/data/zones.json')).json()) }));
   await save('markets', async () => ({ markets: pickMarkets(await (await fetchOk('https://gamma-api.polymarket.com/public-search?q=taiwan&events_status=active&limit_per_type=50')).json()) }));
 }
-if (process.env.PEEK) { const z = await (await fetchOk('https://taiwanstraitwatch.org/data/zones.json')).json(); await fs.writeFile(`${DIR}/zones.json`, JSON.stringify({ doc: z._doc, v: z.v, n: z.days.length, days: z.days.slice(-15) })); }

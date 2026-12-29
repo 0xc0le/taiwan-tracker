@@ -27,12 +27,23 @@
     <details><summary>Past 14 days as a table</summary><div class="scroll"><table id="table"></table></div></details>
     <p class="sub">Counts are flights, not separate aircraft. A flight counts as crossing if it passed the median line of the Taiwan Strait or entered Taiwan’s air defense zone, which is far larger than its airspace. Data: Taiwan’s Ministry of National Defense, compiled by <a href="https://taiwanstraitwatch.org/data/">Taiwan Strait Watch</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
   </section>
+  <section id="where" hidden>
+    <div class="head"><h2>Where the flights were</h2><select id="mapday" aria-label="Day shown on the map"></select></div>
+    <p class="sub" id="mapsum"></p>
+    <div class="map" id="map" tabindex="0" role="group" aria-label="Movable map. Use the arrow keys to move and plus or minus to zoom."></div>
+    <div class="maptools"><div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zhome">Reset</button></div><select id="base" aria-label="Map picture"><option value="">Plain map</option><option value="day">Satellite, day</option><option value="night">Satellite, night</option></select><select id="satday" aria-label="Day of the satellite picture" hidden></select><label class="tog"><input type="checkbox" id="heat"> Show heat and fires</label></div>
+    <p class="sub" id="satnote" hidden></p>
+    <div class="legend"><span><i class="area"></i>Area where Chinese aircraft flew</span><span><i class="median"></i>Median line of the strait</span></div>
+    <ul class="flights" id="flights"></ul>
+    <p class="sub">Drag to move, pinch to zoom, and tap an area for details. Areas are traced from the ministry’s maps by Taiwan Strait Watch and can be off by up to about 30 km. They show where aircraft were seen, not exact routes. Coastlines: Natural Earth.</p>
+  </section>
   <section id="timeline" hidden><h2>Timeline of events</h2><p class="sub">Newest first. Dates are local to where the event happened.</p><ol class="tl" id="tl"></ol></section>
   <section id="odds" hidden><h2>Betting odds on conflict</h2><ul class="odds" id="oddslist"></ul><p class="sub" id="oddsnote"></p></section>
   <section id="travel" hidden><h2>US travel advice for Taiwan</h2><div id="adv"></div></section>
   <p class="sub">The status is based on official statements and established news reports, not on flight counts alone. It can lag fast-moving events.</p>
 </main>
 <div class="tip" id="tip" hidden></div>
+<script src="sat.js"></script>
 <script type="module" src="page.js"></script>
 </body>
 </html>
