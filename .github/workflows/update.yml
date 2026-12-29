@@ -1,0 +1,36 @@
+name: Update Taiwan data
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['collect.mjs', '.github/workflows/update.yml']
+permissions:
+  contents: write
+concurrency:
+  group: taiwan
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test
+      - id: collect
+        run: node collect.mjs
+        continue-on-error: true
+      - name: Save
+        run: |
+          git config user.name "situation-tracker"
+          git config user.email "situation-tracker@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -m "Update Taiwan data"
+          for i in 1 2 3 4; do git pull --rebase -X theirs && git push && break; git rebase --abort 2>/dev/null || true; [ $i = 4 ] && exit 1; sleep $((i * 5)); done
+      - if: steps.collect.outcome == 'failure'
+        run: exit 1

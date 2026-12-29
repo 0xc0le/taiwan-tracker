@@ -1,0 +1,8 @@
+{
+  "_help": "The headline status. level: none, pressure (coercive operation such as ship inspections under way), drill (named or declared large-scale military exercise around Taiwan under way), blockade (blockade or quarantine declared or in effect), conflict (attack on Taiwan under way). Raise it only on an official Chinese, Taiwanese or US statement, or two independent established news organizations. checked is when this was last confirmed (UTC).",
+  "checked": "2026-12-29T03:46:00Z",
+  "level": "none",
+  "summary": "No major Chinese drill, blockade or attack on Taiwan is reported. China ended a four-day ship inspection operation east of Taiwan on Dec 26.",
+  "url": "https://www.taipeitimes.com/News/front/archives/2026/12/28/2003870225",
+  "advisory": { "level": 1, "issued": "2025-11-25", "checked": "2026-12-29T03:46:00Z", "reason": "Natural disasters such as earthquakes and typhoons are the stated risk", "url": "https://travel.state.gov/en/international-travel/travel-advisories/taiwan.html" }
+}

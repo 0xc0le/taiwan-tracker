@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taiwan SITREP</title>
+<meta name="description" content="Chinese military activity around Taiwan, key events, US travel advice and betting odds.">
+<script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div><h1>Taiwan SITREP</h1><p>Chinese military activity, events and odds</p></div>
+  <button class="theme" id="theme" type="button" aria-label="Switch between light and dark mode" title="Light or dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg></button>
+</header>
+<main>
+  <a class="back" href="https://monitoringsituations.xyz/">All situations</a>
+  <section class="status" id="status" aria-live="polite"><p class="why">Loading status…</p></section>
+  <section id="activity" hidden>
+    <div class="head"><h2>Chinese military activity</h2><select id="range" aria-label="Period"><option value="30">30 days</option><option value="90" selected>90 days</option><option value="365">1 year</option></select></div>
+    <p class="sub" id="when"></p>
+    <div class="facts" id="facts"></div>
+    <p class="sub" style="margin-top:18px">Military flights near Taiwan per day</p>
+    <div class="plot" id="chart"></div>
+    <details><summary>Past 14 days as a table</summary><div class="scroll"><table id="table"></table></div></details>
+    <p class="sub">Counts are flights, not separate aircraft. A flight counts as crossing if it passed the median line of the Taiwan Strait or entered Taiwan’s air defense zone, which is far larger than its airspace. Data: Taiwan’s Ministry of National Defense, compiled by <a href="https://taiwanstraitwatch.org/data/">Taiwan Strait Watch</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+  </section>
+  <section id="timeline" hidden><h2>Timeline of events</h2><p class="sub">Newest first. Dates are local to where the event happened.</p><ol class="tl" id="tl"></ol></section>
+  <section id="odds" hidden><h2>Betting odds on conflict</h2><ul class="odds" id="oddslist"></ul><p class="sub" id="oddsnote"></p></section>
+  <section id="travel" hidden><h2>US travel advice for Taiwan</h2><div id="adv"></div></section>
+  <p class="sub">The status is based on official statements and established news reports, not on flight counts alone. It can lag fast-moving events.</p>
+</main>
+<div class="tip" id="tip" hidden></div>
+<script type="module" src="page.js"></script>
+</body>
+</html>
