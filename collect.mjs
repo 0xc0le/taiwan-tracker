@@ -1,5 +1,6 @@
 // Collects Taiwan data: daily Chinese military activity and betting odds. No keys and no cost.
 import fs from 'node:fs/promises';
+import { collectTravel } from './travel.mjs';
 import { fileURLToPath } from 'node:url';
 
 const DIR = process.env.DATA_DIR || fileURLToPath(new URL('./data', import.meta.url)), AGENT = 'taiwan-tracker (https://github.com/0xc0le/taiwan-tracker)';
@@ -62,4 +63,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await save('activity', async () => ({ rows: parseActivity(await (await fetchOk('https://taiwanstraitwatch.org/data/daily.csv')).text()) }));
   await save('zones', async () => ({ days: parseZones(await (await fetchOk('https://taiwanstraitwatch.org/data/zones.json')).json()) }));
   await save('markets', async () => ({ markets: pickMarkets(await (await fetchOk('https://gamma-api.polymarket.com/public-search?q=taiwan&events_status=active&limit_per_type=50')).json()) }));
+  const old = await fs.readFile(`${DIR}/travel.json`, 'utf8').then(JSON.parse).catch(() => ({})), { out, bad } = await collectTravel(old, { places: { Taiwan: 'Taiwan' }, agent: AGENT });
+  await fs.writeFile(`${DIR}/travel.json`, JSON.stringify(out, null, 1) + '\n'); console.log('travel: ' + (bad.join('. ') || 'updated')); if (bad.length) process.exitCode = 1;
 }

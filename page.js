@@ -60,8 +60,11 @@ function rest() {
   $('oddsnote').textContent = `${Date.now() - Date.parse(M.checked) > 14 * H ? 'Out of date. ' : ''}Prices from Polymarket as of ${time(M.checked)} ET. They are bets, not a forecast or official information, and don’t affect the status above. Odds tied to a deadline usually shrink as it nears.`;
 }
 async function load() {
-  const got = await Promise.all(['situation.json', 'data/activity.json', 'events.json', 'data/markets.json', 'data/zones.json'].map(get));
-  [S, A, E, M, Z] = [got[0] || S, got[1] || A, got[2] || E, got[3] || M, got[4] || Z]; head(); activity(); rest();
+  const got = await Promise.all(['situation.json', 'data/activity.json', 'events.json', 'data/markets.json', 'data/zones.json', 'data/travel.json'].map(get));
+  [S, A, E, M, Z] = [got[0] || S, got[1] || A, got[2] || E, got[3] || M, got[4] || Z];
+  // The State Department feed comes first. The copy kept by hand in situation.json is the fallback.
+  const T = got[5], t = T?.places?.Taiwan; if (S && t) S.advisory = { ...t, reason: t.reason || 'No particular risk is named', checked: T.checked, url: 'https://travel.state.gov/en/international-travel/travel-advisories/taiwan.html' };
+  head(); activity(); rest();
   if (Z?.days && A?.rows) { map ||= setupMap(await get('map.json')); map?.show(Z.days, A.rows); }
 }
 $('range').onchange = chart; let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; if (A) chart(); } });

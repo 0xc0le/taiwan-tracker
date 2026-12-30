@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['collect.mjs', '.github/workflows/update.yml']
+    paths: ['collect.mjs', 'travel.mjs', '.github/workflows/update.yml']
 permissions:
   contents: write
 concurrency:
