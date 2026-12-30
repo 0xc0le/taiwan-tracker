@@ -1,23 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-site="taiwan">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Taiwan SITREP</title>
 <meta name="description" content="Chinese military activity around Taiwan, key events, US travel advice and betting odds.">
 <script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
-<link rel="icon" href="data:,">
+<script src="site.js?v=1"></script>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme:dark)">
+<meta property="og:title" content="Taiwan SITREP"><meta property="og:description" content="Chinese military activity, events and odds"><meta property="og:type" content="website"><meta property="og:url" content="https://taiwan.monitoringsituations.xyz/"><meta property="og:image" content="https://taiwan.monitoringsituations.xyz/share.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="site.css?v=1">
 </head>
 <body>
 <header>
   <div><h1>Taiwan SITREP</h1><p>Chinese military activity, events and odds</p></div>
   <button class="theme" id="theme" type="button" aria-label="Switch between light and dark mode" title="Light or dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg></button>
 </header>
+<nav class="sites" id="sites" aria-label="Trackers"></nav>
 <main>
-  <a class="back" href="https://monitoringsituations.xyz/">All situations</a>
   <section class="status" id="status" aria-live="polite"><p class="why">Loading status…</p></section>
-  <aside class="signup"><p>Get a message when Taiwan’s status changes. The channel covers Cuba too. Posts can arrive hours after the news.</p><a href="https://t.me/monitoringsituationsxyz" target="_blank" rel="noopener">Get alerts on Telegram</a></aside>
+  <aside class="signup"><p>Big changes, sent to your phone. Posts can arrive hours after the news.</p><a href="https://t.me/monitoringsituationsxyz" target="_blank" rel="noopener">Telegram alerts</a></aside>
   <section id="activity" hidden>
     <div class="head"><h2>Chinese military activity</h2><select id="range" aria-label="Period"><option value="30">30 days</option><option value="90" selected>90 days</option><option value="365">1 year</option></select></div>
     <p class="sub" id="when"></p>
@@ -28,7 +32,7 @@
     <p class="sub">Counts are flights, not separate aircraft. A flight counts as crossing if it passed the median line of the Taiwan Strait or entered Taiwan’s air defense zone, which is far larger than its airspace. Data: Taiwan’s Ministry of National Defense, compiled by <a href="https://taiwanstraitwatch.org/data/">Taiwan Strait Watch</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
   </section>
   <section id="where" hidden>
-    <div class="head"><h2>Where the flights were</h2><select id="mapday" aria-label="Day shown on the map"></select></div>
+    <div class="head"><h2>Flight map</h2><select id="mapday" aria-label="Day shown on the map"></select></div>
     <p class="sub" id="mapsum"></p>
     <div class="map" id="map" tabindex="0" role="group" aria-label="Movable map. Use the arrow keys to move and plus or minus to zoom."></div>
     <div class="maptools"><div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zhome">Reset</button></div><select id="base" aria-label="Map picture"><option value="">Plain map</option><option value="day">Satellite, day</option><option value="night">Satellite, night</option></select><select id="satday" aria-label="Day of the satellite picture" hidden></select><label class="tog"><input type="checkbox" id="heat"> Show heat and fires</label></div>
@@ -37,10 +41,18 @@
     <ul class="flights" id="flights"></ul>
     <p class="sub">Drag to move, pinch to zoom, and tap an area for details. Areas are traced from the ministry’s maps by Taiwan Strait Watch and can be off by up to about 30 km. They show where aircraft were seen, not exact routes. Coastlines: Natural Earth.</p>
   </section>
-  <section id="timeline" hidden><h2>Timeline of events</h2><p class="sub">Newest first. Dates are local to where the event happened.</p><ol class="tl" id="tl"></ol></section>
-  <section id="odds" hidden><h2>Betting odds on conflict</h2><ul class="odds" id="oddslist"></ul><p class="sub" id="oddsnote"></p></section>
-  <section id="travel" hidden><h2>US travel advice for Taiwan</h2><div id="adv"></div></section>
-  <p class="sub">The status is based on official statements and established news reports, not on flight counts alone. It can lag fast-moving events.</p>
+  <section id="timeline" hidden><h2>Timeline</h2><p class="sub">Newest first. Dates are local to where the event happened.</p><ol class="tl" id="tl"></ol><details id="tlmore" hidden><summary>Earlier events</summary><ol class="tl" id="tlold"></ol></details></section>
+  <section id="travel" hidden><h2>US travel advice</h2><div id="adv"></div></section>
+  <section id="odds" hidden><h2>Betting odds</h2><ul class="odds" id="oddslist"></ul><p class="sub" id="oddsnote"></p></section>
+  <details><summary>How status is decided</summary>
+    <ul>
+      <li><b>No major operation:</b> routine daily flights and patrols only.</li>
+      <li><b>Pressure operation:</b> an announced or confirmed operation, such as ship inspections, is under way.</li>
+      <li><b>Major drill:</b> a named or declared large-scale exercise around Taiwan is under way.</li>
+      <li><b>Blockade:</b> a blockade or quarantine is declared or in effect.</li>
+      <li><b>Under attack:</b> China has attacked Taiwan or its islands, or forces are exchanging fire.</li>
+      <li>Changes need an official statement or two established news organizations. Flight counts and betting odds alone never change it.</li>
+    </ul></details>
 </main>
 <div class="tip" id="tip" hidden></div>
 <script src="sat.js?v=2"></script>

@@ -5,7 +5,7 @@ export const day = (d, o = { month: 'short', day: 'numeric' }) => new Date(d + '
 // Data is read straight from the repo, so hourly updates show without republishing the site. The copy on the site is the fallback.
 export const DATA = ['https://raw.githubusercontent.com/0xc0le/taiwan-tracker/main/', new URL('./', import.meta.url).href];
 const LEVEL = {
-  none: ['No major operation', '--good', 'ok'], pressure: ['Pressure operation', '--warning', 'down'], drill: ['Major drill', '--serious', 'down'],
+  none: ['No major operation', '--good', 'ok'], pressure: ['Pressure operation', '--warning', 'alert'], drill: ['Major drill', '--serious', 'alert'],
   blockade: ['Blockade', '--critical', 'stop'], conflict: ['Under attack', '--critical', 'stop'],
 };
 export function status(s, now = Date.now()) {
