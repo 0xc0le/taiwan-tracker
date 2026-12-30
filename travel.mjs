@@ -28,26 +28,11 @@ export function parseAdvisories(xml, places, now = Date.now()) {
   if (missing.length > Object.keys(places).length / 3) throw new Error(`State Department feed: not found: ${missing.join(', ')}`);
   return { published: new Date(made).toISOString(), places: out, missing };
 }
-// Alerts posted by one embassy. Travel advisory posts are left out, because the advisory itself is shown.
-export function parseEmbassy(xml, now = Date.now()) {
-  if (!/<channel>/.test(xml)) throw new Error('Embassy feed: unexpected reply');
-  const out = [];
-  for (const it of items(xml)) {
-    const raw = plain(field(it, 'title')), url = field(it, 'link'), at = Date.parse(field(it, 'pubDate'));
-    if (/travel advisory/i.test(raw) || !/^https:\/\/[a-z]+\.usembassy\.gov\//.test(url) || !(now - at < 45 * 24 * H) || at > now + H) continue;
-    const title = raw.replace(/\s*\(?(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}\)?/g, '').replace(/U\.S\. Embassy Havana(?:, Cuba)?/g, '').replace(/^[\s,:–-]+|[\s,:–-]+$/g, '').replace(/([:–-])\s*[:–-]\s*/g, '$1 ').replace(/\s+/g, ' ');
-    const blocks = field(it, 'content:encoded').split(/<\/?(?:p|div|li|ul|ol|h\d|section|br)\b[^>]*>/i).map((b) => plain(b).replace(/^Event:\s*/i, '')).filter((b) => b.length >= 60 && /[.!]$/.test(b) && !b.startsWith('The post '));
-    let detail = ''; for (const s of sentences(blocks[0] || '')) { if (detail && (detail + ' ' + s).length > 240) break; detail = (detail + ' ' + s).trim(); }
-    out.push({ date: new Date(at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), title: title || 'Embassy message', detail: detail.length > 320 ? detail.slice(0, 317).replace(/\s\S*$/, '') + '…' : detail, url });
-  }
-  return out.slice(0, 5);
-}
 const read = async (url, agent) => { const r = await fetch(url, { headers: { 'user-agent': agent }, signal: AbortSignal.timeout(40000) }); if (!r.ok) throw new Error(`${new URL(url).host} answered HTTP ${r.status}`); return r.text(); };
-// Returns the new file contents. Each part keeps its last good data, with its own time, if its feed fails.
-export async function collectTravel(old, { places, embassy, agent }) {
+// Returns the new file contents. The last good data stays, with its own time, if the feed fails.
+export async function collectTravel(old, { places, agent }) {
   const out = { ...old }, bad = [], now = () => new Date().toISOString();
   try { const r = parseAdvisories(await read(FEED, agent), places); Object.assign(out, { checked: now(), published: r.published, places: { ...old.places, ...r.places } }); if (r.missing.length) bad.push(`Not in the feed: ${r.missing.join(', ')}`); } catch (e) { bad.push(e.message); }
-  if (embassy) try { out.alerts = parseEmbassy(await read(embassy, agent)); out.alertsChecked = now(); } catch (e) { bad.push(e.message); }
   if (bad.length) out.error = bad.join('. ').slice(0, 300); else delete out.error;
   return { out, bad };
 }
